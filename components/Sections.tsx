@@ -77,7 +77,7 @@ export function Visit() {
           </address>
         )}
 
-        {openingHours && (
+        {openingHours ? (
           <dl className="hours">
             {openingHours.map((entry) => (
               <div key={entry.day} className="hours__row">
@@ -86,6 +86,42 @@ export function Visit() {
               </div>
             ))}
           </dl>
+        ) : (
+          /*
+            No fixed opening hours are published, so rather than inventing a
+            timetable this explains how viewing actually works.
+          */
+          <ol className="steps">
+            <li className="step">
+              <span className="step__index" aria-hidden>
+                01
+              </span>
+              <p className="step__body">
+                Find the car in our stock, or on our{' '}
+                <a className="link" href={BUSINESS.donedeal} target="_blank" rel="noreferrer noopener">
+                  DoneDeal listings
+                </a>
+                .
+              </p>
+            </li>
+            <li className="step">
+              <span className="step__index" aria-hidden>
+                02
+              </span>
+              <p className="step__body">
+                Message us with the vehicle and a time that suits, and we will confirm where and when
+                to come.
+              </p>
+            </li>
+            <li className="step">
+              <span className="step__index" aria-hidden>
+                03
+              </span>
+              <p className="step__body">
+                See it, drive it, ask whatever you want about its history before you decide.
+              </p>
+            </li>
+          </ol>
         )}
       </div>
     </section>

@@ -351,19 +351,12 @@ a {
 
 /* ------------------------------------------------------- below the hero */
 /*
-  One stacking context for the page body. The trail sits at z-index 0 inside it
-  and every section sits at 1, so the liquid can run the full height without a
-  single rule needing to fight it for the reader's attention.
+  The page body. The mercury trail is scoped to the stock section, which
+  isolates its own stacking context, so nothing here has to fight it.
 */
 .after-hero {
   position: relative;
-  isolation: isolate;
   background: linear-gradient(180deg, var(--black) 0%, var(--graphite-900) 42%, var(--black) 100%);
-}
-
-.after-hero__content {
-  position: relative;
-  z-index: 1;
 }
 
 .trail {
@@ -372,22 +365,23 @@ a {
   /* Negative, not zero: the trail must sit behind section backgrounds as well
      as behind text, so a featured vehicle's plate occludes it rather than
      having the metal appear to run across the artwork. `isolation: isolate` on
-     the parent keeps this from escaping the page body. */
+     the section keeps this from escaping it. */
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  opacity: 0.34;
+  opacity: 0.42;
   /* Screen blending makes the metal read as light on the page rather than as
      an object laid over it, which is what keeps it from bisecting layouts. */
   mix-blend-mode: screen;
 }
 
 .trail__svg {
-  width: min(30vw, 300px);
+  /* Narrow, and centred on the shell: at desktop widths this is the gap between
+     the featured plate and its details, so the metal runs between them rather
+     than behind either. */
+  width: min(14vw, 150px);
   height: 100%;
-  /* Offset from centre so the run passes between the featured composition and
-     the page edge instead of straight through the artwork. */
-  margin-left: 4vw;
+  margin-inline: auto;
 }
 
 .trail__stream,
@@ -479,6 +473,8 @@ a {
 
 /* ------------------------------------------------------------- stock */
 .stock {
+  position: relative;
+  isolation: isolate;
   padding: clamp(4rem, 12vh, 9rem) 0 clamp(3rem, 8vh, 6rem);
 }
 
@@ -938,9 +934,44 @@ a {
     grid-template-columns: 1fr;
   }
   .trail {
-    opacity: 0.32;
+    /* The featured composition stacks below this width, so the gap the trail
+       threads no longer exists and it would sit behind the copy. */
+    display: none;
   }
-  .trail__svg {
-    width: 70vw;
-  }
+}
+
+/* Viewing steps. Stands in for opening hours, which are not published. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.step {
+  border-top: 1px solid var(--graphite-600);
+  padding-top: 1rem;
+}
+.step__index {
+  display: block;
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+}
+.step__body {
+  margin: 0.7rem 0 0;
+  max-width: 34ch;
+  color: var(--ink-dim);
+  line-height: 1.6;
+}
+
+/* With only a couple of published channels, a stretched grid reads as a gap
+   rather than as a layout. */
+.contact {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 22rem));
+  justify-content: start;
 }

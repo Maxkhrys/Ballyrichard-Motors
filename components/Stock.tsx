@@ -11,6 +11,7 @@ import {
   type Vehicle,
 } from '@/lib/stock';
 import { BUSINESS } from '@/lib/business';
+import MercuryTrail from './MercuryTrail';
 
 /** Spec rows, built only from fields this particular listing actually has. */
 function specs(v: Vehicle) {
@@ -148,6 +149,14 @@ export default function Stock() {
 
   return (
     <section id="stock" className="stock" aria-labelledby={headingId}>
+      {/*
+        The trail belongs to this section rather than to the whole page. Running
+        it the full height put liquid behind paragraphs and small print, where
+        even at low opacity it eats the contrast the copy depends on. Here it
+        threads the gap between the featured composition and its details, and
+        continues down between the archive cards — which is what it is for.
+      */}
+      <MercuryTrail />
       <div className="shell">
         <header className="stock__head">
           <h2 id={headingId} className="section-title">
