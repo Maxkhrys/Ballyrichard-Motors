@@ -1,0 +1,946 @@
+/* ------------------------------------------------------------------ tokens */
+:root {
+  /* Taken from the emblem itself: near black, graphite, brushed silver,
+     soft white, and the red that bleeds through the chrome. */
+  --black: #08090a;
+  --graphite-900: #0e1012;
+  --graphite-800: #16181b;
+  --graphite-700: #1e2124;
+  --graphite-600: #2a2e33;
+  --silver-400: #6f767d;
+  --silver-300: #9aa0a6;
+  --silver-200: #c8ccd0;
+  --white: #f2f3f5;
+  --red: #ce0b2e;
+  --red-bright: #e8123a;
+
+  --ink: var(--white);
+  --ink-dim: var(--silver-300);
+  --ink-faint: var(--silver-400);
+
+  --shell: min(1560px, 100vw - 2 * var(--gutter));
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+
+  --step--1: clamp(0.75rem, 0.72rem + 0.15vw, 0.82rem);
+  --step-0: clamp(0.94rem, 0.9rem + 0.2vw, 1.02rem);
+  --step-1: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem);
+  --step-2: clamp(1.6rem, 1.3rem + 1.4vw, 2.6rem);
+  --step-3: clamp(2.4rem, 1.6rem + 3.6vw, 5rem);
+  --step-4: clamp(3.2rem, 1.6rem + 7vw, 9rem);
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Native scrolling only. Nothing here hijacks the wheel. */
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--ink);
+  font-family: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
+  font-size: var(--step-0);
+  line-height: 1.55;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img,
+picture,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 200;
+  padding: 0.75rem 1.1rem;
+  background: var(--white);
+  color: var(--black);
+  font-weight: 600;
+  transform: translateY(-160%);
+  transition: transform 0.18s var(--ease);
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ------------------------------------------------------------------ shared */
+.shell {
+  width: var(--shell);
+  margin-inline: auto;
+}
+
+.label {
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.rule {
+  height: 1px;
+  background: linear-gradient(90deg, var(--graphite-600), transparent);
+  border: 0;
+  margin: 0;
+}
+
+/* -------------------------------------------------------------------- nav */
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(0.9rem, 2vw, 1.4rem) var(--gutter);
+  background: linear-gradient(180deg, rgba(8, 9, 10, 0.92), rgba(8, 9, 10, 0));
+  backdrop-filter: blur(6px);
+}
+
+.nav__mark {
+  display: inline-flex;
+  align-items: baseline;
+  /* A 44px-high hit area without changing where the mark sits. */
+  min-height: 44px;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  font-size: var(--step-0);
+}
+.nav__mark b {
+  font-weight: 700;
+  background: linear-gradient(180deg, var(--white) 10%, var(--silver-400) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.nav__mark i {
+  font-style: normal;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  align-self: center;
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.25rem, 1.6vw, 1.75rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.6rem;
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  transition: color 0.2s var(--ease);
+}
+.nav__link:hover,
+.nav__link:focus-visible {
+  color: var(--white);
+}
+
+.nav__label--short {
+  display: none;
+}
+
+@media (max-width: 46rem) {
+  .nav {
+    gap: 0.5rem;
+    padding-inline: clamp(0.75rem, 3vw, 1.25rem);
+  }
+  .nav__links {
+    gap: 0;
+    flex-wrap: nowrap;
+  }
+  .nav__link {
+    /* Touch targets stay at least 44px in both directions. */
+    min-width: 44px;
+    justify-content: center;
+    padding-inline: 0.35rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .nav__label--long {
+    display: none;
+  }
+  .nav__label--short {
+    display: inline;
+  }
+  .nav__mark {
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    gap: 0.35rem;
+  }
+}
+
+/* ------------------------------------------------------------------- hero */
+.hero {
+  position: relative;
+  /* The opening narrative runs across three viewports of native scrolling. */
+  height: 300vh;
+}
+
+.hero__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* The static emblem. Present immediately, and the thing that stays on screen
+   whenever the simulation is not running. */
+.hero__emblem {
+  width: min(82vw, 1200px);
+  height: auto;
+  opacity: 1;
+  transition: opacity 0.45s var(--ease);
+}
+.hero__emblem--handed-over {
+  /* The simulation has taken over and is drawing the same artwork. */
+  opacity: 0;
+}
+
+.mercury-canvas,
+.mercury-canvas canvas {
+  /* Business information must never sit behind an interactive canvas. The
+     className lands on the wrapper element, so the canvas inside it needs the
+     rule too or it keeps swallowing pointer events. */
+  pointer-events: none;
+}
+.mercury-canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+.hero__frame {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hero__frame > * {
+  position: absolute;
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.hero__mark {
+  bottom: 3.25rem;
+  left: var(--gutter);
+}
+.hero__place {
+  bottom: 3.25rem;
+  right: var(--gutter);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.hero__rule {
+  display: inline-block;
+  width: clamp(1.5rem, 5vw, 4rem);
+  height: 1px;
+  background: var(--graphite-600);
+}
+.hero__selected {
+  bottom: 1.25rem;
+  left: var(--gutter);
+  color: var(--silver-400);
+}
+.hero__scroll {
+  bottom: 1.25rem;
+  right: var(--gutter);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  transition: opacity 0.4s var(--ease);
+}
+.hero__scroll--gone {
+  opacity: 0;
+}
+.hero__scroll-line {
+  display: block;
+  width: 1px;
+  height: 2.25rem;
+  background: linear-gradient(180deg, var(--silver-400), transparent);
+}
+
+@media (max-width: 48rem) {
+  .hero__place,
+  .hero__scroll {
+    display: none;
+  }
+  .hero__mark {
+    bottom: 2.75rem;
+  }
+  .hero__selected {
+    bottom: 1rem;
+  }
+}
+
+/* ------------------------------------------------------- below the hero */
+/*
+  One stacking context for the page body. The trail sits at z-index 0 inside it
+  and every section sits at 1, so the liquid can run the full height without a
+  single rule needing to fight it for the reader's attention.
+*/
+.after-hero {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, var(--black) 0%, var(--graphite-900) 42%, var(--black) 100%);
+}
+
+.after-hero__content {
+  position: relative;
+  z-index: 1;
+}
+
+.trail {
+  position: absolute;
+  inset: 0;
+  /* Negative, not zero: the trail must sit behind section backgrounds as well
+     as behind text, so a featured vehicle's plate occludes it rather than
+     having the metal appear to run across the artwork. `isolation: isolate` on
+     the parent keeps this from escaping the page body. */
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.34;
+  /* Screen blending makes the metal read as light on the page rather than as
+     an object laid over it, which is what keeps it from bisecting layouts. */
+  mix-blend-mode: screen;
+}
+
+.trail__svg {
+  width: min(30vw, 300px);
+  height: 100%;
+  /* Offset from centre so the run passes between the featured composition and
+     the page edge instead of straight through the artwork. */
+  margin-left: 4vw;
+}
+
+.trail__stream,
+.trail__thread,
+.trail__bead {
+  /* Slow drift, so the material never looks like a decal. Stopped outright
+     under reduced motion by the global rule near the top of this file. */
+  animation: trail-shift 26s ease-in-out infinite alternate;
+}
+.trail__thread {
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+.trail__bead {
+  animation-duration: 19s;
+}
+
+@keyframes trail-shift {
+  from {
+    transform: translate3d(-8px, 0, 0);
+  }
+  to {
+    transform: translate3d(8px, 0, 0);
+  }
+}
+
+/* ----------------------------------------------------- shared furniture */
+.section-title {
+  margin: 0.35em 0 0.5em;
+  font-size: var(--step-3);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-stretch: 92%;
+  text-wrap: balance;
+}
+
+.prose {
+  max-width: 56ch;
+  color: var(--ink-dim);
+  font-size: var(--step-1);
+  line-height: 1.6;
+}
+
+.fineprint {
+  max-width: 72ch;
+  margin-top: 2rem;
+  font-size: var(--step--1);
+  line-height: 1.65;
+  color: var(--ink-faint);
+}
+
+.link {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--silver-400);
+}
+.link:hover {
+  text-decoration-color: var(--white);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 2rem;
+  padding: 0 1.6rem;
+  border: 1px solid var(--graphite-600);
+  background: linear-gradient(180deg, var(--graphite-700), var(--graphite-900));
+  color: var(--white);
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    border-color 0.2s var(--ease),
+    background 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+.button:hover,
+.button:focus-visible {
+  border-color: var(--silver-300);
+  background: linear-gradient(180deg, var(--graphite-600), var(--graphite-800));
+}
+.button:active {
+  transform: translateY(1px);
+}
+
+/* ------------------------------------------------------------- stock */
+.stock {
+  padding: clamp(4rem, 12vh, 9rem) 0 clamp(3rem, 8vh, 6rem);
+}
+
+.stock__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--graphite-700);
+  padding-bottom: 1.5rem;
+}
+.stock__head .section-title {
+  margin: 0;
+}
+.stock__count {
+  margin: 0;
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.stock__feature-area {
+  margin-top: clamp(2rem, 6vh, 4rem);
+}
+.stock__feature-area:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 1.25rem;
+}
+
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+}
+
+.feature__plate {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--graphite-700);
+  background:
+    radial-gradient(120% 90% at 50% 8%, rgba(200, 204, 208, 0.09), transparent 62%),
+    linear-gradient(180deg, var(--graphite-800), var(--graphite-900));
+  overflow: hidden;
+}
+
+.feature__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Stands in until real dealership photography is supplied. */
+.feature__plateless {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  color: var(--graphite-600);
+  user-select: none;
+}
+.feature__year {
+  font-size: var(--step-4);
+  font-weight: 700;
+  line-height: 0.85;
+  font-stretch: 78%;
+  letter-spacing: -0.03em;
+  background: linear-gradient(180deg, var(--silver-200) 4%, var(--graphite-600) 82%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.feature__marque {
+  font-size: var(--step-0);
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--silver-400);
+  padding-left: 0.42em;
+}
+
+/* Mercury gathering under the featured vehicle. */
+.feature__pool {
+  position: absolute;
+  left: 50%;
+  bottom: -14%;
+  width: 78%;
+  height: 26%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    60% 50% at 50% 50%,
+    rgba(226, 230, 234, 0.5),
+    rgba(150, 157, 164, 0.16) 46%,
+    transparent 72%
+  );
+  filter: blur(6px);
+}
+
+.feature__body {
+  min-width: 0;
+}
+.feature__eyebrow {
+  margin: 0;
+}
+.feature__name {
+  margin: 0.3em 0 0;
+  font-size: var(--step-3);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+  font-stretch: 88%;
+}
+.feature__make {
+  display: block;
+  color: var(--ink-dim);
+  font-size: 0.52em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.feature__model {
+  display: block;
+  text-wrap: balance;
+}
+.feature__trim {
+  margin: 0.5rem 0 0;
+  color: var(--ink-faint);
+  font-size: var(--step-0);
+}
+
+.feature__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+  font-size: var(--step-2);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.feature__was {
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.feature__was s {
+  color: var(--ink-faint);
+}
+
+.feature__specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 1px;
+  margin: 1.75rem 0 0;
+  background: var(--graphite-700);
+  border: 1px solid var(--graphite-700);
+}
+.feature__spec {
+  background: var(--graphite-900);
+  padding: 0.75rem 0.9rem;
+}
+.feature__spec dt {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.feature__spec dd {
+  margin: 0.35rem 0 0;
+  font-size: var(--step-0);
+  font-variant-numeric: tabular-nums;
+}
+
+.feature__notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.feature__notes li {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--graphite-600);
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.feature__finance {
+  margin: 1.5rem 0 0;
+  max-width: 46ch;
+  font-size: var(--step--1);
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+.feature__finance strong {
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+.stock__controls {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--graphite-600);
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition:
+    color 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+.stepper:hover,
+.stepper:focus-visible {
+  color: var(--white);
+  border-color: var(--silver-300);
+}
+.stock__position {
+  margin: 0;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+}
+.stock__slash {
+  padding: 0 0.4em;
+  color: var(--graphite-600);
+}
+
+/* ----------------------------------------------------------- archive */
+.archive__title {
+  margin: clamp(3.5rem, 10vh, 6rem) 0 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--graphite-700);
+}
+
+.archive {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--graphite-800);
+  border: 1px solid var(--graphite-800);
+}
+
+.card {
+  background: var(--black);
+  padding: 1.1rem 1.2rem 1.3rem;
+  transition: background 0.2s var(--ease);
+}
+.card:hover {
+  background: var(--graphite-900);
+}
+.card__name {
+  margin: 0;
+  font-size: var(--step-0);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.card__year {
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.card__trim {
+  margin: 0.25rem 0 0;
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+}
+.card__price {
+  margin: 0.7rem 0 0;
+  font-size: var(--step-1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.card__meta {
+  margin: 0.4rem 0 0;
+  font-size: var(--step--1);
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.archive__note {
+  margin: 1.5rem 0 0;
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+}
+
+/* ------------------------------------------------------------- bands */
+.band {
+  padding: clamp(4rem, 12vh, 8rem) 0;
+  border-top: 1px solid var(--graphite-800);
+}
+.band__inner {
+  max-width: 100%;
+}
+.band--contact {
+  padding-bottom: clamp(5rem, 14vh, 9rem);
+}
+
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: clamp(1.5rem, 3vw, 3rem);
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.service {
+  border-top: 1px solid var(--graphite-600);
+  padding-top: 1.1rem;
+}
+.service__title {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.service__body {
+  margin: 0.6rem 0 0;
+  color: var(--ink-dim);
+  font-size: var(--step-0);
+  line-height: 1.6;
+}
+
+.address {
+  margin: 2rem 0 0;
+  font-style: normal;
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+.address__eircode {
+  display: block;
+  color: var(--ink-faint);
+  letter-spacing: 0.12em;
+}
+
+.hours {
+  margin: 2rem 0 0;
+  max-width: 26rem;
+}
+.hours__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--graphite-800);
+  font-variant-numeric: tabular-nums;
+}
+.hours__row dt {
+  color: var(--ink-dim);
+}
+.hours__row dd {
+  margin: 0;
+}
+
+.contact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1px;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  background: var(--graphite-800);
+  border: 1px solid var(--graphite-800);
+}
+.contact__link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 88px;
+  justify-content: center;
+  padding: 1.1rem 1.2rem;
+  background: var(--black);
+  transition: background 0.2s var(--ease);
+}
+.contact__link:hover,
+.contact__link:focus-visible {
+  background: var(--graphite-800);
+}
+.contact__value {
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------ footer */
+.footer {
+  border-top: 1px solid var(--graphite-800);
+  padding: clamp(2.5rem, 6vh, 4rem) 0;
+  background: var(--black);
+}
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+.footer__mark {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  margin: 0;
+}
+.footer__mark b {
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, var(--white) 10%, var(--silver-400) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.footer__mark span,
+.footer__place,
+.footer__note {
+  margin: 0;
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ------------------------------------------------------------ mobile */
+@media (max-width: 60rem) {
+  .feature {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+  .feature__plate {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 40rem) {
+  .archive {
+    grid-template-columns: 1fr;
+  }
+  .trail {
+    opacity: 0.32;
+  }
+  .trail__svg {
+    width: 70vw;
+  }
+}
