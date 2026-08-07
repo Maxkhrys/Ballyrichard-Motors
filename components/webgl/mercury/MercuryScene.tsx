@@ -141,8 +141,9 @@ export default function MercuryScene({ quality, onReady, onError }: Props) {
     // viewport width. Never let it shrink below the point where the wordmark
     // would be clipped horizontally.
     const worldHeight = Math.max(emblemWidth / (aspect * fit), 2.6);
-    // Sit the emblem above centre so the collapse has somewhere to go.
-    const centreY = aspect < 1 ? -0.12 : -0.34;
+    // Keep the emblem clear of the fixed navigation while allowing it to own
+    // the centre of the first screen. The earlier framing sat noticeably high.
+    const centreY = aspect < 1 ? 0.0 : -0.14;
     return { aspect, worldHeight, centreY };
   }, [size.width, size.height, seed?.aspect]);
 

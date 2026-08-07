@@ -47,9 +47,11 @@ DoneDeal listings. `lib/business.ts` holds verified business facts; anything the
 dealership has not published is `null` there and the corresponding block is
 omitted rather than filled in. Nothing in either file is invented.
 
-`Vehicle.photo` is optional and currently unset — no dealership photography has
-been supplied, and the featured layout renders a typographic composition until
-real images are dropped in.
+`Vehicle.photo` remains optional because live dealership photography has not
+been supplied. The three Audi images in `public/cars/` are generated concept
+assets for the featured mercury sequence; they are deliberately kept separate
+from the verified live stock data and should be replaced with current arrivals
+before launch.
 
 ## Scripts
 

@@ -456,19 +456,27 @@ float thickness(vec2 uv) {
 // hot streak that gives the chrome something to slide across as it moves.
 vec3 studio(vec3 r) {
   float up = smoothstep(-0.4, 0.85, r.y);
-  vec3 base = mix(vec3(0.03, 0.032, 0.038), vec3(0.70, 0.71, 0.75), up);
+  vec3 base = mix(vec3(0.012, 0.014, 0.018), vec3(0.84, 0.86, 0.90), up);
 
   // A broad frontal source. Without it every surface facing the viewer — which
   // is most of a shallow body — reflects only the dim middle of the gradient
   // and the metal reads as charcoal rather than chrome.
   float front = smoothstep(0.55, 1.0, r.z);
-  base += vec3(0.34, 0.345, 0.36) * front;
+  base += vec3(0.52, 0.54, 0.58) * front;
 
   float box = smoothstep(0.42, 0.95, r.y) * smoothstep(0.75, 0.15, abs(r.x));
-  base += vec3(1.0, 0.99, 0.97) * box * 0.95;
+  base += vec3(1.0, 0.995, 0.98) * box * 1.22;
 
   float streak = smoothstep(0.30, 0.02, abs(r.y - 0.10 + r.x * 0.22));
-  base += vec3(0.85, 0.87, 0.92) * streak * 0.16;
+  base += vec3(0.92, 0.95, 1.0) * streak * 0.32;
+
+  float crossStreak = smoothstep(0.22, 0.015, abs(r.y + 0.34 + r.x * 0.58));
+  base += vec3(0.82, 0.88, 0.96) * crossStreak * 0.24;
+
+  // One controlled red reflection connects the running material to BRM's
+  // accent without tinting the whole surface.
+  float redRake = smoothstep(0.18, 0.015, abs(r.x - 0.72 + r.y * 0.18));
+  base += vec3(0.50, 0.018, 0.035) * redRake * 0.58;
 
   float floorBounce = smoothstep(-0.9, -0.2, r.y) * (1.0 - up);
   base += vec3(0.10, 0.10, 0.12) * floorBounce;
@@ -518,8 +526,14 @@ void main() {
   vec3 hue = tint / max(peak, 0.04);
   vec3 reflectivity = mix(vec3(0.94, 0.94, 0.95), hue, 0.5);
 
-  vec3 metal = env * reflectivity * 1.9 + fres * 0.45 * reflectivity;
-  metal *= 0.9 + 0.35 * smoothstep(uThresholdHi, uThresholdHi * 2.6, t);
+  float hardSpec = pow(max(0.0, dot(normalize(R), normalize(vec3(-0.28, 0.82, 0.5)))), 22.0);
+  vec3 metal = env * reflectivity * 2.45;
+  metal += fres * 0.82 * reflectivity;
+  metal += hardSpec * vec3(1.0, 0.99, 0.96) * 1.35;
+  metal *= 0.94 + 0.42 * smoothstep(uThresholdHi, uThresholdHi * 2.6, t);
+  // Filmic compression keeps the extra reflection detail instead of clipping
+  // broad highlights to flat white.
+  metal = vec3(1.0) - exp(-metal * 1.12);
 
   vec3 colour = mix(tint, metal, melt);
 

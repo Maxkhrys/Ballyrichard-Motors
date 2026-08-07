@@ -1,225 +1,355 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import {
-  FEATURED,
-  VEHICLES,
-  formatKm,
-  formatPrice,
-  vehicleFullName,
-  type Vehicle,
-} from '@/lib/stock';
+import Image from 'next/image';
+import { useEffect, useId, useRef } from 'react';
+import { VEHICLES, formatKm, formatPrice } from '@/lib/stock';
 import { BUSINESS } from '@/lib/business';
-import MercuryTrail from './MercuryTrail';
 
-/** Spec rows, built only from fields this particular listing actually has. */
-function specs(v: Vehicle) {
-  const rows: { label: string; value: string }[] = [{ label: 'Year', value: String(v.year) }];
-  if (v.km !== undefined) rows.push({ label: 'Odometer', value: formatKm(v.km) });
-  rows.push({ label: 'Fuel', value: v.fuel });
-  if (v.engine !== undefined) rows.push({ label: 'Engine', value: `${v.engine.toFixed(1)}L` });
-  if (v.trim) rows.push({ label: 'Trim', value: v.trim });
-  return rows;
-}
+const FEATURED_AUDI = [
+  {
+    id: 'audi-r8',
+    year: '2022',
+    model: 'R8',
+    trim: 'V10 Performance quattro',
+    image: '/cars/audi-r8.webp',
+    alt: 'Concept dealer photograph of a grey Audi R8 V10 Performance',
+  },
+  {
+    id: 'audi-rs6',
+    year: '2022',
+    model: 'RS6 Avant',
+    trim: 'quattro · RS specification',
+    image: '/cars/audi-rs6.webp',
+    alt: 'Concept dealer photograph of a black Audi RS6 Avant',
+  },
+  {
+    id: 'audi-rs3',
+    year: '2023',
+    model: 'RS3 Sportback',
+    trim: 'quattro · Black optic',
+    image: '/cars/audi-rs3.webp',
+    alt: 'Concept dealer photograph of a grey Audi RS3 Sportback',
+  },
+] as const;
 
-function Feature({ vehicle, direction }: { vehicle: Vehicle; direction: number }) {
-  const reduced = useReducedMotion();
-  const shift = reduced ? 0 : direction * 48;
+function MercuryFrame({ index }: { index: number }) {
+  const gradient = `mercury-frame-gradient-${index}`;
+  const turbulence = `mercury-frame-turbulence-${index}`;
+  const start = 0.25 + index * 0.08;
+  const end = 0.74 + index * 0.07;
 
   return (
-    <motion.article
-      key={vehicle.id}
-      className="feature"
-      initial={{ opacity: 0, x: shift }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -shift }}
-      transition={{ duration: reduced ? 0 : 0.55, ease: [0.22, 0.61, 0.36, 1] }}
+    <svg
+      className="mercury-frame"
+      viewBox="0 0 1000 1000"
+      preserveAspectRatio="none"
+      aria-hidden
+      focusable="false"
     >
-      <div className="feature__plate">
-        {vehicle.photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            className="feature__photo"
-            src={vehicle.photo.src}
-            alt={vehicle.photo.alt}
-            loading="lazy"
-            decoding="async"
+      <defs>
+        <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#17191c" />
+          <stop offset="15%" stopColor="#f8fafb" />
+          <stop offset="28%" stopColor="#555c63" />
+          <stop offset="48%" stopColor="#d8dde1" />
+          <stop offset="67%" stopColor="#2a2e32" />
+          <stop offset="84%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#7b050f" />
+        </linearGradient>
+        <filter id={turbulence} x="-12%" y="-12%" width="124%" height="124%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.008 0.026"
+            numOctaves="2"
+            seed={index + 7}
+            result="noise"
           />
-        ) : (
-          /*
-            No dealership photography has been supplied for this build. Rather
-            than substitute a stock or generated car — which would misrepresent
-            what is actually on the forecourt — the plate carries the vehicle's
-            own numbers. Setting `photo` on the listing swaps this out.
-          */
-          <div className="feature__plateless" aria-hidden>
-            <span className="feature__year">{vehicle.year}</span>
-            <span className="feature__marque">{vehicle.make}</span>
-          </div>
-        )}
-        <span className="feature__pool" aria-hidden />
-      </div>
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="7"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+      <rect
+        className="mercury-frame__ghost"
+        x="10"
+        y="10"
+        width="980"
+        height="980"
+        rx="18"
+        vectorEffect="non-scaling-stroke"
+      />
+      <rect
+        className="mercury-frame__body"
+        data-mercury-path
+        data-start={start}
+        data-end={end}
+        x="10"
+        y="10"
+        width="980"
+        height="980"
+        rx="18"
+        pathLength="1"
+        stroke={`url(#${gradient})`}
+        filter={`url(#${turbulence})`}
+        vectorEffect="non-scaling-stroke"
+      />
+      <rect
+        className="mercury-frame__shine"
+        data-mercury-path
+        data-start={start + 0.05}
+        data-end={end + 0.03}
+        x="10"
+        y="10"
+        width="980"
+        height="980"
+        rx="18"
+        pathLength="1"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
 
-      <div className="feature__body">
-        <p className="label feature__eyebrow">
-          {vehicle.year} · {vehicle.fuel}
-        </p>
-        <h3 className="feature__name">
-          {/* The two lines are separate blocks visually but must read as one
-              name — without the space they announce as "KiaSportage". */}
-          <span className="feature__make">{vehicle.make}</span>{' '}
-          <span className="feature__model">{vehicle.model}</span>
-        </h3>
-        {vehicle.trim && <p className="feature__trim">{vehicle.trim}</p>}
+function MercuryFeed() {
+  return (
+    <svg
+      className="mercury-feed"
+      viewBox="0 0 1200 190"
+      preserveAspectRatio="none"
+      aria-hidden
+      focusable="false"
+    >
+      <defs>
+        <linearGradient id="mercury-feed-gradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#1a1c1f" />
+          <stop offset="22%" stopColor="#b8bec4" />
+          <stop offset="42%" stopColor="#ffffff" />
+          <stop offset="58%" stopColor="#5d646b" />
+          <stop offset="82%" stopColor="#e9ecef" />
+          <stop offset="100%" stopColor="#551018" />
+        </linearGradient>
+        <filter id="mercury-feed-warp" x="-12%" y="-12%" width="124%" height="124%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.012 0.045"
+            numOctaves="2"
+            seed="12"
+            result="flow"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="flow"
+            scale="5"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+      <g
+        fill="none"
+        stroke="url(#mercury-feed-gradient)"
+        strokeLinecap="round"
+        filter="url(#mercury-feed-warp)"
+      >
+        <path
+          className="mercury-feed__spine"
+          data-mercury-path
+          data-start="0"
+          data-end="0.26"
+          pathLength="1"
+          d="M600 0 C 598 30, 615 47, 602 75"
+        />
+        <path
+          className="mercury-feed__branch"
+          data-mercury-path
+          data-start="0.13"
+          data-end="0.47"
+          pathLength="1"
+          d="M602 70 C 530 105, 320 113, 196 190"
+        />
+        <path
+          className="mercury-feed__branch mercury-feed__branch--centre"
+          data-mercury-path
+          data-start="0.15"
+          data-end="0.52"
+          pathLength="1"
+          d="M602 70 C 593 112, 607 142, 600 190"
+        />
+        <path
+          className="mercury-feed__branch"
+          data-mercury-path
+          data-start="0.17"
+          data-end="0.57"
+          pathLength="1"
+          d="M602 70 C 684 104, 888 116, 1004 190"
+        />
+      </g>
+      <g className="mercury-feed__drops" fill="url(#mercury-feed-gradient)">
+        <circle data-mercury-opacity data-start="0.35" data-end="0.55" cx="196" cy="186" r="7" />
+        <circle data-mercury-opacity data-start="0.40" data-end="0.60" cx="600" cy="185" r="8" />
+        <circle data-mercury-opacity data-start="0.45" data-end="0.65" cx="1004" cy="186" r="7" />
+      </g>
+    </svg>
+  );
+}
 
-        <p className="feature__price">
-          {formatPrice(vehicle.price)}
-          {vehicle.wasPrice !== undefined && (
-            <span className="feature__was">
-              was <s>{formatPrice(vehicle.wasPrice)}</s>
-            </span>
-          )}
-        </p>
+function FeaturedAudiFormation() {
+  const rootRef = useRef<HTMLDivElement>(null);
 
-        <dl className="feature__specs">
-          {specs(vehicle).map((row) => (
-            <div key={row.label} className="feature__spec">
-              <dt>{row.label}</dt>
-              <dd>{row.value}</dd>
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const paths = Array.from(root.querySelectorAll<SVGGeometryElement>('[data-mercury-path]'));
+    const opacityNodes = Array.from(root.querySelectorAll<SVGElement>('[data-mercury-opacity]'));
+    let frame = 0;
+
+    const localProgress = (progress: number, node: SVGElement) => {
+      const start = Number(node.dataset.start ?? 0);
+      const end = Number(node.dataset.end ?? 1);
+      return Math.min(1, Math.max(0, (progress - start) / Math.max(0.001, end - start)));
+    };
+
+    const measure = () => {
+      frame = 0;
+      const rect = root.getBoundingClientRect();
+      const startLine = window.innerHeight * 0.92;
+      const finishLine = window.innerHeight * 0.24;
+      const raw = motionQuery.matches
+        ? 1
+        : Math.min(1, Math.max(0, (startLine - rect.top) / (startLine - finishLine)));
+      const progress = raw * raw * (3 - 2 * raw);
+
+      paths.forEach((path) => {
+        const local = localProgress(progress, path);
+        path.style.strokeDashoffset = String(1 - local);
+      });
+      opacityNodes.forEach((node) => {
+        node.style.opacity = String(localProgress(progress, node));
+      });
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+
+    measure();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    motionQuery.addEventListener('change', schedule);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      motionQuery.removeEventListener('change', schedule);
+    };
+  }, []);
+
+  return (
+    <div ref={rootRef} className="featured-formation">
+      <MercuryFeed />
+      <div className="featured-grid">
+        {FEATURED_AUDI.map((vehicle, index) => (
+          <article key={vehicle.id} className="mercury-card">
+            <MercuryFrame index={index} />
+            <div className="mercury-card__media">
+              <Image
+                className="mercury-card__image"
+                src={vehicle.image}
+                alt={vehicle.alt}
+                fill
+                sizes="(max-width: 44rem) 92vw, (max-width: 70rem) 46vw, 31vw"
+                priority={index === 0}
+              />
+              <span className="mercury-card__number" aria-hidden>
+                0{index + 1}
+              </span>
             </div>
-          ))}
-        </dl>
-
-        {vehicle.notes && vehicle.notes.length > 0 && (
-          <ul className="feature__notes">
-            {vehicle.notes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ul>
-        )}
-
-        {vehicle.financeFrom !== undefined && (
-          <p className="feature__finance">
-            Finance from{' '}
-            <strong>
-              {formatPrice(vehicle.financeFrom)}
-              <span aria-hidden>/mo</span>
-              <span className="visually-hidden"> per month</span>
-            </strong>{' '}
-            as advertised. Terms depend on the vehicle and your circumstances.
-          </p>
-        )}
-
-        <a className="button" href="#contact">
-          Enquire about this {vehicle.make}
-        </a>
+            <div className="mercury-card__body">
+              <p className="mercury-card__year">{vehicle.year} · Featured Audi</p>
+              <h3 className="mercury-card__name">
+                <span>Audi</span> {vehicle.model}
+              </h3>
+              <div className="mercury-card__foot">
+                <p>{vehicle.trim}</p>
+                <a href="#contact" aria-label={`Enquire about the Audi ${vehicle.model}`}>
+                  Enquire <span aria-hidden>↗</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
       </div>
-    </motion.article>
+    </div>
   );
 }
 
 export default function Stock() {
-  const [index, setIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const liveRef = useRef<HTMLParagraphElement>(null);
   const headingId = useId();
-
-  const go = useCallback((delta: number) => {
-    setDirection(delta);
-    setIndex((current) => (current + delta + FEATURED.length) % FEATURED.length);
-  }, []);
-
-  // Left/right arrows move through the featured run when it has focus.
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      go(1);
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      go(-1);
-    }
-  };
-
-  const current = FEATURED[index];
-
-  useEffect(() => {
-    if (liveRef.current) liveRef.current.textContent = vehicleFullName(current);
-  }, [current]);
 
   return (
     <section id="stock" className="stock" aria-labelledby={headingId}>
-      {/*
-        The trail belongs to this section rather than to the whole page. Running
-        it the full height put liquid behind paragraphs and small print, where
-        even at low opacity it eats the contrast the copy depends on. Here it
-        threads the gap between the featured composition and its details, and
-        continues down between the archive cards — which is what it is for.
-      */}
-      <MercuryTrail />
       <div className="shell">
         <header className="stock__head">
           <h2 id={headingId} className="section-title">
-            Selected stock
+            Featured metal
           </h2>
           <p className="stock__count">
-            {VEHICLES.length} vehicles · {BUSINESS.viewing.toLowerCase()}
+            3 featured Audis · {VEHICLES.length} current listings
           </p>
         </header>
-      </div>
 
-      <div
-        className="stock__feature-area shell"
-        onKeyDown={onKeyDown}
-        tabIndex={0}
-        role="group"
-        aria-roledescription="carousel"
-        aria-label="Featured vehicles"
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <Feature key={current.id} vehicle={current} direction={direction} />
-        </AnimatePresence>
+        <FeaturedAudiFormation />
 
-        <div className="stock__controls">
-          <button type="button" className="stepper" onClick={() => go(-1)} aria-label="Previous vehicle">
-            <span aria-hidden>←</span>
-          </button>
-          <p className="stock__position" aria-hidden>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <span className="stock__slash">/</span>
-            <span>{String(FEATURED.length).padStart(2, '0')}</span>
-          </p>
-          <button type="button" className="stepper" onClick={() => go(1)} aria-label="Next vehicle">
-            <span aria-hidden>→</span>
-          </button>
+        <div className="archive__head">
+          <h3 className="archive__title">Full stock</h3>
+          <p>{BUSINESS.viewing}</p>
         </div>
-        <p ref={liveRef} className="visually-hidden" aria-live="polite" />
-      </div>
-
-      <div className="shell">
-        <h3 className="archive__title label">Full stock</h3>
         <ul className="archive">
-          {VEHICLES.map((v) => (
-            <li key={v.id} className="card">
-              <p className="card__name">
-                <span className="card__year">{v.year}</span> {v.make} {v.model}
-              </p>
-              {v.trim && <p className="card__trim">{v.trim}</p>}
-              <p className="card__price">{formatPrice(v.price)}</p>
-              <p className="card__meta">
-                {[v.km !== undefined ? formatKm(v.km) : null, v.fuel, v.engine ? `${v.engine.toFixed(1)}L` : null]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
+          {VEHICLES.map((vehicle, index) => (
+            <li key={vehicle.id} className="card">
+              <a
+                className="card__link"
+                href="#contact"
+                aria-label={`Enquire about ${vehicle.year} ${vehicle.make} ${vehicle.model}`}
+              >
+                <span className="card__index" aria-hidden>
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <p className="card__name">
+                    <span className="card__year">{vehicle.year}</span> {vehicle.make} {vehicle.model}
+                  </p>
+                  <p className="card__trim">{vehicle.trim ?? '\u00a0'}</p>
+                </div>
+                <p className="card__price">{formatPrice(vehicle.price)}</p>
+                <p className="card__meta">
+                  {[
+                    vehicle.km !== undefined ? formatKm(vehicle.km) : null,
+                    vehicle.fuel,
+                    vehicle.engine ? `${vehicle.engine.toFixed(1)}L` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+                <span className="card__action" aria-hidden>
+                  View <b>↗</b>
+                </span>
+              </a>
             </li>
           ))}
         </ul>
         <p className="archive__note">
-          Stock as listed on{' '}
+          Live stock is listed on{' '}
           <a className="link" href={BUSINESS.donedeal} target="_blank" rel="noreferrer noopener">
             DoneDeal
           </a>
-          . Availability changes — please confirm before travelling.
+          . Confirm availability before travelling.
         </p>
       </div>
     </section>

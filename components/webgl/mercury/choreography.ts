@@ -58,11 +58,11 @@ export function choreograph(input: ChoreographyInput): SimulationTuning {
   // emblem starts to sag, then drops away quickly through the collapse.
   const support = ramp(p, [
     [0.0, 1.0],
-    [0.12, 1.0],
-    [0.24, 0.78],
-    [0.42, 0.24],
-    [0.62, 0.04],
-    [0.82, 0.0],
+    [0.1, 1.0],
+    [0.16, 0.9],
+    [0.27, 0.34],
+    [0.4, 0.06],
+    [0.54, 0.0],
     [1.0, 0.0],
   ]);
 
@@ -70,19 +70,21 @@ export function choreograph(input: ChoreographyInput): SimulationTuning {
   // lower stages rather than drifting.
   const gravity = ramp(p, [
     [0.0, 2.4],
-    [0.24, 3.0],
-    [0.42, 5.4],
-    [0.62, 6.2],
-    [0.82, 4.0],
-    [1.0, 5.6],
+    [0.16, 3.4],
+    [0.27, 8.2],
+    [0.4, 9.0],
+    [0.54, 7.0],
+    [0.78, 4.6],
+    [1.0, 6.2],
   ]);
 
   // Stiffness of the return-to-shape spring. High while assembled so the resting
   // emblem is genuinely rigid, not merely slow.
   const stiffness = ramp(p, [
     [0.0, 150],
-    [0.24, 130],
-    [0.42, 90],
+    [0.16, 138],
+    [0.27, 78],
+    [0.4, 64],
     [1.0, 70],
   ]);
 
@@ -90,11 +92,12 @@ export function choreograph(input: ChoreographyInput): SimulationTuning {
   // into thick streams, lets droplets pinch off, and pulls stragglers back in.
   const cohesion = ramp(p, [
     [0.0, 0.35],
-    [0.24, 0.6],
-    [0.42, 1.1],
-    [0.62, 1.3],
-    [0.82, 1.35],
-    [1.0, 1.1],
+    [0.16, 0.65],
+    [0.27, 1.55],
+    [0.4, 1.8],
+    [0.62, 1.65],
+    [0.82, 1.5],
+    [1.0, 1.25],
   ]);
 
   // Raising the target density through the puddle stage makes the landed mass
@@ -141,8 +144,9 @@ export function choreograph(input: ChoreographyInput): SimulationTuning {
   // pressure term and the density grid resonate into ridges.
   const damping = ramp(p, [
     [0.0, 1.0],
-    [0.42, 0.995],
-    [0.62, 0.975],
+    [0.27, 0.998],
+    [0.4, 0.991],
+    [0.62, 0.973],
     [0.82, 0.97],
     [1.0, 0.985],
   ]);
@@ -152,10 +156,11 @@ export function choreograph(input: ChoreographyInput): SimulationTuning {
   // mass is pooling, which is where clumping would otherwise take hold.
   const xsph = ramp(p, [
     [0.0, 0.0],
-    [0.24, 0.05],
-    [0.42, 0.22],
-    [0.62, 0.4],
-    [0.82, 0.45],
+    [0.16, 0.05],
+    [0.27, 0.28],
+    [0.4, 0.5],
+    [0.62, 0.56],
+    [0.82, 0.5],
     [1.0, 0.35],
   ]);
 
@@ -169,8 +174,10 @@ export function choreograph(input: ChoreographyInput): SimulationTuning {
 
   const flow = ramp(p, [
     [0.0, 0.18],
-    [0.42, 0.55],
-    [0.62, 0.7],
+    [0.16, 0.28],
+    [0.27, 1.05],
+    [0.4, 1.2],
+    [0.62, 0.82],
     [0.82, 0.4],
     [1.0, 0.25],
   ]);
@@ -181,10 +188,11 @@ export function choreograph(input: ChoreographyInput): SimulationTuning {
   const radiusRest = REST_RADIUS_FACTOR * input.pixelWorldSize;
   const looseFactor = ramp(p, [
     [0.0, 4.6],
-    [0.24, 6.5],
-    [0.42, 9.0],
-    [0.62, 9.5],
-    [1.0, 9.0],
+    [0.16, 6.4],
+    [0.27, 9.5],
+    [0.4, 11.0],
+    [0.62, 10.5],
+    [1.0, 9.8],
   ]);
   const radiusLoose = looseFactor * input.pixelWorldSize;
 
@@ -209,17 +217,19 @@ export function choreograph(input: ChoreographyInput): SimulationTuning {
   // fragment into separate beads.
   const fluidBlur = ramp(p, [
     [0.0, 0.0],
-    [0.14, 0.0],
-    [0.24, 1.0],
-    [0.42, 2.0],
-    [0.62, 3.0],
-    [1.0, 3.0],
+    [0.1, 0.0],
+    [0.16, 1.0],
+    [0.27, 2.5],
+    [0.4, 4.0],
+    [0.62, 4.0],
+    [1.0, 3.5],
   ]);
 
   const normalStrength = ramp(p, [
     [0.0, 0.9],
-    [0.42, 1.5],
-    [1.0, 1.7],
+    [0.27, 1.8],
+    [0.4, 2.2],
+    [1.0, 2.05],
   ]);
 
   // Pointer reaction only makes sense while the emblem still holds a shape to
@@ -238,7 +248,7 @@ export function choreograph(input: ChoreographyInput): SimulationTuning {
     gravity,
     cohesion,
     targetDensity,
-    maxSpeed: 5.5,
+    maxSpeed: 7.4,
     floorY,
     floorStiffness: 130,
     floorDamping: 0.22,

@@ -51,7 +51,7 @@ const listeners = new Set<(stage: number) => void>();
 let lastStage = -1;
 
 /** Coarse stage index, published so DOM can react without per-frame renders. */
-export const STAGE_BOUNDS = [0, 0.12, 0.24, 0.42, 0.62, 0.82, 1.0001] as const;
+export const STAGE_BOUNDS = [0, 0.1, 0.16, 0.27, 0.4, 0.54, 1.0001] as const;
 
 export function stageFor(progress: number) {
   for (let i = STAGE_BOUNDS.length - 1; i >= 0; i--) {
