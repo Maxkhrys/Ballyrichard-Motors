@@ -481,17 +481,19 @@ a {
 .stock {
   position: relative;
   isolation: isolate;
-  padding: clamp(4rem, 12vh, 9rem) 0 clamp(3rem, 8vh, 6rem);
+  padding: 0 0 clamp(3rem, 8vh, 6rem);
 }
 
 .stock__head {
+  position: absolute;
+  z-index: 5;
+  top: clamp(6.5rem, 11vh, 8.5rem);
+  inset-inline: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  border-bottom: 1px solid var(--graphite-700);
-  padding-bottom: 1.5rem;
 }
 .stock__head .section-title {
   margin: 0;
@@ -506,30 +508,71 @@ a {
 
 .featured-formation {
   position: relative;
+  height: 240vh;
 }
 
-.mercury-feed {
+.featured-formation__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.featured-formation__shell {
+  position: relative;
+  height: 100%;
+  padding-bottom: clamp(1.25rem, 3vh, 2.5rem);
+}
+
+.featured-formation__canvas {
+  display: grid;
+  grid-template-rows: minmax(7rem, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+}
+
+.mercury-handoff {
+  grid-row: 1;
   width: 100%;
-  height: clamp(8rem, 16vw, 12rem);
+  height: 100%;
+  min-height: 0;
   overflow: visible;
+  pointer-events: none;
 }
 
-.mercury-feed__spine,
-.mercury-feed__branch {
+.mercury-handoff__body,
+.mercury-handoff__shine {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
 }
-.mercury-feed__spine {
-  stroke-width: 13;
+.mercury-handoff__body {
+  stroke-width: 18;
 }
-.mercury-feed__branch {
-  stroke-width: 7;
+.mercury-handoff__shine {
+  stroke: rgba(255, 255, 255, 0.88);
+  stroke-width: 2.2;
 }
-.mercury-feed__branch--centre {
+
+.featured-grid-wrap {
+  position: relative;
+  grid-row: 2;
+}
+
+.mercury-bridges {
+  position: absolute;
+  z-index: 6;
+  top: -12px;
+  left: 0;
+  width: 100%;
+  height: 24px;
+  overflow: visible;
+  pointer-events: none;
+}
+.mercury-bridges path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
   stroke-width: 10;
-}
-.mercury-feed__drops {
-  mix-blend-mode: screen;
 }
 
 .featured-grid {
@@ -541,7 +584,7 @@ a {
 .mercury-card {
   position: relative;
   min-width: 0;
-  padding: 7px;
+  padding: 8px;
   background: #090a0b;
 }
 
@@ -554,11 +597,11 @@ a {
   overflow: visible;
   pointer-events: none;
 }
-.mercury-frame rect {
+.mercury-frame path {
   fill: none;
 }
 .mercury-frame__ghost {
-  stroke: #292d31;
+  stroke: #202327;
   stroke-width: 1;
 }
 .mercury-frame__body,
@@ -567,18 +610,22 @@ a {
   stroke-dashoffset: 0;
 }
 .mercury-frame__body {
-  stroke-width: 7;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .mercury-frame__shine {
-  stroke: rgba(255, 255, 255, 0.82);
-  stroke-width: 1.25;
+  stroke: rgba(255, 255, 255, 0.86);
+  stroke-width: 1.6;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .mercury-card__media {
   position: relative;
   aspect-ratio: 3 / 2;
   overflow: hidden;
   background: var(--graphite-900);
+  will-change: opacity;
 }
 .mercury-card__media::after {
   content: '';
@@ -591,7 +638,10 @@ a {
 .mercury-card__image {
   object-fit: cover;
   filter: saturate(0.84) contrast(1.08);
+  transform: scale(1);
+  transform-origin: center;
   transition: filter 220ms ease;
+  will-change: transform;
 }
 .mercury-card__number {
   position: absolute;
@@ -689,13 +739,17 @@ a {
   transform: scale(0.97);
 }
 
+.stock__archive {
+  padding-top: clamp(5rem, 12vh, 9rem);
+}
+
 /* ----------------------------------------------------------- archive */
 .archive__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  margin-top: clamp(5rem, 12vh, 9rem);
+  margin-top: 0;
   padding-bottom: 1.2rem;
   border-bottom: 1px solid var(--graphite-700);
 }
@@ -945,11 +999,36 @@ a {
 }
 
 @media (max-width: 48rem) {
+  .featured-formation {
+    height: auto;
+  }
+  .featured-formation__stage {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+  .featured-formation__shell {
+    height: auto;
+    padding-top: 5rem;
+    padding-bottom: 0;
+  }
+  .stock__head {
+    position: relative;
+    top: auto;
+    inset-inline: auto;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .featured-formation__canvas {
+    display: block;
+    height: auto;
+  }
   .featured-grid {
     grid-template-columns: 1fr;
     margin-top: 3rem;
   }
-  .mercury-feed {
+  .mercury-handoff,
+  .mercury-bridges {
     display: none;
   }
 }

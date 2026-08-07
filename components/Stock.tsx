@@ -32,11 +32,21 @@ const FEATURED_AUDI = [
   },
 ] as const;
 
-function MercuryFrame({ index }: { index: number }) {
+const FEATURED_TIMING = [
+  { borderStart: 0.44, borderEnd: 0.76, imageStart: 0.76, imageEnd: 0.88 },
+  { borderStart: 0.16, borderEnd: 0.42, imageStart: 0.42, imageEnd: 0.54 },
+  { borderStart: 0.44, borderEnd: 0.76, imageStart: 0.76, imageEnd: 0.88 },
+] as const;
+
+function MercuryFrame({ index, start, end }: { index: number; start: number; end: number }) {
   const gradient = `mercury-frame-gradient-${index}`;
   const turbulence = `mercury-frame-turbulence-${index}`;
-  const start = 0.25 + index * 0.08;
-  const end = 0.74 + index * 0.07;
+  const framePath =
+    index === 0
+      ? 'M990 10 H26 Q10 10 10 26 V974 Q10 990 26 990 H974 Q990 990 990 974 V26 Q990 10 974 10'
+      : index === 2
+        ? 'M10 10 H974 Q990 10 990 26 V974 Q990 990 974 990 H26 Q10 990 10 974 V26 Q10 10 26 10'
+        : 'M500 10 H974 Q990 10 990 26 V974 Q990 990 974 990 H26 Q10 990 10 974 V26 Q10 10 26 10 H500';
 
   return (
     <svg
@@ -73,40 +83,28 @@ function MercuryFrame({ index }: { index: number }) {
           />
         </filter>
       </defs>
-      <rect
+      <path
         className="mercury-frame__ghost"
-        x="10"
-        y="10"
-        width="980"
-        height="980"
-        rx="18"
+        d={framePath}
         vectorEffect="non-scaling-stroke"
       />
-      <rect
+      <path
         className="mercury-frame__body"
         data-mercury-path
         data-start={start}
         data-end={end}
-        x="10"
-        y="10"
-        width="980"
-        height="980"
-        rx="18"
+        d={framePath}
         pathLength="1"
         stroke={`url(#${gradient})`}
         filter={`url(#${turbulence})`}
         vectorEffect="non-scaling-stroke"
       />
-      <rect
+      <path
         className="mercury-frame__shine"
         data-mercury-path
-        data-start={start + 0.05}
-        data-end={end + 0.03}
-        x="10"
-        y="10"
-        width="980"
-        height="980"
-        rx="18"
+        data-start={start + 0.025}
+        data-end={end + 0.02}
+        d={framePath}
         pathLength="1"
         vectorEffect="non-scaling-stroke"
       />
@@ -114,11 +112,11 @@ function MercuryFrame({ index }: { index: number }) {
   );
 }
 
-function MercuryFeed() {
+function MercuryHandoff() {
   return (
     <svg
-      className="mercury-feed"
-      viewBox="0 0 1200 190"
+      className="mercury-handoff"
+      viewBox="0 0 1200 1000"
       preserveAspectRatio="none"
       aria-hidden
       focusable="false"
@@ -132,72 +130,80 @@ function MercuryFeed() {
           <stop offset="82%" stopColor="#e9ecef" />
           <stop offset="100%" stopColor="#551018" />
         </linearGradient>
-        <filter id="mercury-feed-warp" x="-12%" y="-12%" width="124%" height="124%">
+        <filter id="mercury-feed-warp" x="-15%" y="-4%" width="130%" height="108%">
           <feTurbulence
             type="fractalNoise"
-            baseFrequency="0.012 0.045"
-            numOctaves="2"
+            baseFrequency="0.018 0.006"
+            numOctaves="3"
             seed="12"
             result="flow"
           />
           <feDisplacementMap
             in="SourceGraphic"
             in2="flow"
-            scale="5"
+            scale="12"
             xChannelSelector="R"
             yChannelSelector="G"
           />
         </filter>
       </defs>
       <g
+        data-mercury-fade
+        data-start="0.78"
+        data-end="0.96"
         fill="none"
         stroke="url(#mercury-feed-gradient)"
         strokeLinecap="round"
         filter="url(#mercury-feed-warp)"
       >
         <path
-          className="mercury-feed__spine"
+          className="mercury-handoff__body"
           data-mercury-path
           data-start="0"
-          data-end="0.26"
+          data-end="0.18"
           pathLength="1"
-          d="M600 0 C 598 30, 615 47, 602 75"
+          d="M600 -30 C 576 132, 623 246, 596 392 C 578 515, 619 646, 602 770 C 594 862, 608 928, 600 1000"
         />
         <path
-          className="mercury-feed__branch"
+          className="mercury-handoff__shine"
           data-mercury-path
-          data-start="0.13"
-          data-end="0.47"
+          data-start="0.015"
+          data-end="0.2"
           pathLength="1"
-          d="M602 70 C 530 105, 320 113, 196 190"
+          d="M600 -30 C 576 132, 623 246, 596 392 C 578 515, 619 646, 602 770 C 594 862, 608 928, 600 1000"
         />
-        <path
-          className="mercury-feed__branch mercury-feed__branch--centre"
-          data-mercury-path
-          data-start="0.15"
-          data-end="0.52"
-          pathLength="1"
-          d="M602 70 C 593 112, 607 142, 600 190"
-        />
-        <path
-          className="mercury-feed__branch"
-          data-mercury-path
-          data-start="0.17"
-          data-end="0.57"
-          pathLength="1"
-          d="M602 70 C 684 104, 888 116, 1004 190"
-        />
-      </g>
-      <g className="mercury-feed__drops" fill="url(#mercury-feed-gradient)">
-        <circle data-mercury-opacity data-start="0.35" data-end="0.55" cx="196" cy="186" r="7" />
-        <circle data-mercury-opacity data-start="0.40" data-end="0.60" cx="600" cy="185" r="8" />
-        <circle data-mercury-opacity data-start="0.45" data-end="0.65" cx="1004" cy="186" r="7" />
       </g>
     </svg>
   );
 }
 
-function FeaturedAudiFormation() {
+function MercuryBridges() {
+  return (
+    <svg className="mercury-bridges" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden focusable="false">
+      <defs>
+        <linearGradient id="mercury-bridge-gradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#555c63" />
+          <stop offset="34%" stopColor="#f8fafb" />
+          <stop offset="62%" stopColor="#858c92" />
+          <stop offset="100%" stopColor="#ffffff" />
+        </linearGradient>
+      </defs>
+      <g
+        data-mercury-fade
+        data-start="0.8"
+        data-end="0.96"
+        fill="none"
+        stroke="url(#mercury-bridge-gradient)"
+        strokeLinecap="round"
+      >
+        <path data-mercury-path data-start="0.39" data-end="0.46" pathLength="1" d="M409 12 C400 5 392 19 383 12" />
+        <path data-mercury-path data-start="0.39" data-end="0.46" pathLength="1" d="M791 12 C800 19 809 5 818 12" />
+      </g>
+    </svg>
+  );
+}
+
+function FeaturedAudiFormation({ headingId }: { headingId: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -205,9 +211,17 @@ function FeaturedAudiFormation() {
     if (!root) return;
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const compactQuery = window.matchMedia('(max-width: 48rem)');
     const paths = Array.from(root.querySelectorAll<SVGGeometryElement>('[data-mercury-path]'));
-    const opacityNodes = Array.from(root.querySelectorAll<SVGElement>('[data-mercury-opacity]'));
+    const fadeNodes = Array.from(root.querySelectorAll<SVGElement>('[data-mercury-fade]'));
+    const mediaNodes = Array.from(root.querySelectorAll<HTMLElement>('[data-image-start]')).map((media) => ({
+      media,
+      image: media.querySelector<HTMLElement>('.mercury-card__image'),
+      start: Number(media.dataset.imageStart ?? 0.8),
+      end: Number(media.dataset.imageEnd ?? 0.92),
+    }));
     let frame = 0;
+    let active = true;
 
     const localProgress = (progress: number, node: SVGElement) => {
       const start = Number(node.dataset.start ?? 0);
@@ -218,72 +232,113 @@ function FeaturedAudiFormation() {
     const measure = () => {
       frame = 0;
       const rect = root.getBoundingClientRect();
-      const startLine = window.innerHeight * 0.92;
-      const finishLine = window.innerHeight * 0.24;
-      const raw = motionQuery.matches
+      const travel = Math.max(1, rect.height - window.innerHeight);
+      const progress = motionQuery.matches || compactQuery.matches
         ? 1
-        : Math.min(1, Math.max(0, (startLine - rect.top) / (startLine - finishLine)));
-      const progress = raw * raw * (3 - 2 * raw);
+        : Math.min(1, Math.max(0, -rect.top / travel));
 
       paths.forEach((path) => {
         const local = localProgress(progress, path);
         path.style.strokeDashoffset = String(1 - local);
+        path.style.opacity = String(Math.min(1, local * 6));
       });
-      opacityNodes.forEach((node) => {
-        node.style.opacity = String(localProgress(progress, node));
+      fadeNodes.forEach((node) => {
+        node.style.opacity = String(1 - localProgress(progress, node));
+      });
+      mediaNodes.forEach(({ media, image, start, end }) => {
+        const raw = Math.min(1, Math.max(0, (progress - start) / Math.max(0.001, end - start)));
+        const reveal = raw * raw * (3 - 2 * raw);
+        media.style.opacity = String(reveal);
+        if (image) image.style.transform = `scale(${1.025 - reveal * 0.025})`;
       });
     };
 
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
+      if (active && !frame) frame = requestAnimationFrame(measure);
     };
 
     measure();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     motionQuery.addEventListener('change', schedule);
+    compactQuery.addEventListener('change', schedule);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        active = entry.isIntersecting;
+        if (active) schedule();
+      },
+      { rootMargin: '10% 0px' }
+    );
+    observer.observe(root);
     return () => {
       if (frame) cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       motionQuery.removeEventListener('change', schedule);
+      compactQuery.removeEventListener('change', schedule);
+      observer.disconnect();
     };
   }, []);
 
   return (
     <div ref={rootRef} className="featured-formation">
-      <MercuryFeed />
-      <div className="featured-grid">
-        {FEATURED_AUDI.map((vehicle, index) => (
-          <article key={vehicle.id} className="mercury-card">
-            <MercuryFrame index={index} />
-            <div className="mercury-card__media">
-              <Image
-                className="mercury-card__image"
-                src={vehicle.image}
-                alt={vehicle.alt}
-                fill
-                sizes="(max-width: 44rem) 92vw, (max-width: 70rem) 46vw, 31vw"
-                priority={index === 0}
-              />
-              <span className="mercury-card__number" aria-hidden>
-                0{index + 1}
-              </span>
-            </div>
-            <div className="mercury-card__body">
-              <p className="mercury-card__year">{vehicle.year} · Featured Audi</p>
-              <h3 className="mercury-card__name">
-                <span>Audi</span> {vehicle.model}
-              </h3>
-              <div className="mercury-card__foot">
-                <p>{vehicle.trim}</p>
-                <a href="#contact" aria-label={`Enquire about the Audi ${vehicle.model}`}>
-                  Enquire <span aria-hidden>↗</span>
-                </a>
+      <div className="featured-formation__stage">
+        <div className="shell featured-formation__shell">
+          <header className="stock__head">
+            <h2 id={headingId} className="section-title">
+              Featured metal
+            </h2>
+            <p className="stock__count">
+              3 featured Audis · {VEHICLES.length} current listings
+            </p>
+          </header>
+
+          <div className="featured-formation__canvas">
+            <MercuryHandoff />
+            <div className="featured-grid-wrap">
+              <MercuryBridges />
+              <div className="featured-grid">
+                {FEATURED_AUDI.map((vehicle, index) => {
+                  const timing = FEATURED_TIMING[index];
+                  return (
+                    <article key={vehicle.id} className="mercury-card">
+                      <MercuryFrame index={index} start={timing.borderStart} end={timing.borderEnd} />
+                      <div
+                        className="mercury-card__media"
+                        data-image-start={timing.imageStart}
+                        data-image-end={timing.imageEnd}
+                      >
+                        <Image
+                          className="mercury-card__image"
+                          src={vehicle.image}
+                          alt={vehicle.alt}
+                          fill
+                          sizes="(max-width: 48rem) 92vw, 31vw"
+                          priority={index === 1}
+                        />
+                        <span className="mercury-card__number" aria-hidden>
+                          0{index + 1}
+                        </span>
+                      </div>
+                      <div className="mercury-card__body">
+                        <p className="mercury-card__year">{vehicle.year} · Featured Audi</p>
+                        <h3 className="mercury-card__name">
+                          <span>Audi</span> {vehicle.model}
+                        </h3>
+                        <div className="mercury-card__foot">
+                          <p>{vehicle.trim}</p>
+                          <a href="#contact" aria-label={`Enquire about the Audi ${vehicle.model}`}>
+                            Enquire <span aria-hidden>↗</span>
+                          </a>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             </div>
-          </article>
-        ))}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -294,18 +349,8 @@ export default function Stock() {
 
   return (
     <section id="stock" className="stock" aria-labelledby={headingId}>
-      <div className="shell">
-        <header className="stock__head">
-          <h2 id={headingId} className="section-title">
-            Featured metal
-          </h2>
-          <p className="stock__count">
-            3 featured Audis · {VEHICLES.length} current listings
-          </p>
-        </header>
-
-        <FeaturedAudiFormation />
-
+      <FeaturedAudiFormation headingId={headingId} />
+      <div className="shell stock__archive">
         <div className="archive__head">
           <h3 className="archive__title">Full stock</h3>
           <p>{BUSINESS.viewing}</p>
